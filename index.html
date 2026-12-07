@@ -344,15 +344,111 @@ a:hover{text-decoration:underline}
 const posts=[
 {
 id:'luogu-article-7sm726d2',
-title:'洛谷专栏文章',
-date:'2026-12-07',
-category:'practice',
-label:'编程实践',
-tags:['洛谷','专栏'],
-excerpt:'这篇文章发布于洛谷专栏，点击阅读全文即可跳转到洛谷查看原文。',
+title:'AT_abc480_f 题解',
+date:'2026-10-18',
+category:'algorithm',
+label:'数据结构与算法',
+tags:['AtCoder','题解','状压 DP'],
+excerpt:'通过分组贪心性质与状压 DP，求将蛋糕平均分给 M 个人所需的最小切割次数。',
 body:`
-<p>这篇文章发布在我的洛谷专栏。</p>
-<p><a href="https://www.luogu.com.cn/article/7sm726d2" target="_blank" rel="noopener noreferrer">点击阅读洛谷原文 →</a></p>
+<p><a href="https://www.luogu.com.cn/article/7sm726d2" target="_blank" rel="noopener noreferrer">在洛谷查看原文 →</a></p>
+
+<h2>闲话</h2>
+<p>赛后 2 分钟才调完所有 BUG，输麻了。</p>
+
+<h2>题目大意</h2>
+<p>有 N 块蛋糕，第 i 块蛋糕大小为 A<sub>i</sub>，需要将蛋糕分给 M 个人。记蛋糕总大小 S = A<sub>1</sub> + A<sub>2</sub> + … + A<sub>N</sub>，保证 S 是 M 的倍数。</p>
+<p>允许进行任意次（可以为 0 次）切割操作：选择一块蛋糕，将其切成任意大小的两块，两块大小不需要为整数。</p>
+<p>切割完成后，将蛋糕块分给 M 个人，要求每个人得到的蛋糕总和等于 S / M。求满足要求的最小切割次数。</p>
+<p>数据范围：1 ≤ N ≤ 20，1 ≤ M ≤ 100。</p>
+
+<h2>思路</h2>
+<h3>Step 1</h3>
+<p>设每个人应得的蛋糕大小为 need。</p>
+<p>定义“组”为原数组的一个子集，满足其元素和是 need 的倍数。设某个组的大小为 need × x，那么这个组能分给 x 个人。</p>
+<p>注意，如果不做任何操作，这个组可能无法直接平均分给这 x 个人。</p>
+<p>考虑每个组最多需要多少次操作。把组内的蛋糕看成长方形，并依次首尾拼接，最后得到一根长蛋糕。显然最多只需要切 x − 1 刀，就能满足 x 个人的分配需求。</p>
+
+<h3>Step 2</h3>
+<p>设原数组可以划分为 k 个组，第 i 个组的大小是 need × x<sub>i</sub>。</p>
+<p>最多需要的切割次数为：</p>
+<p><code>(x<sub>1</sub> − 1) + (x<sub>2</sub> − 1) + … + (x<sub>k</sub> − 1) = M − k</code></p>
+<p>这里利用了各组总大小之和为 S，因此 x<sub>1</sub> + x<sub>2</sub> + … + x<sub>k</sub> = M。题目要求最小切割次数，所以只需要让 k 最大。</p>
+<p>为什么每个组最多需要 x − 1 刀的上界能够用于最优解？如果某个组实际上不需要这么多刀，那么这个组中必然可以找出一个真子集，其蛋糕大小之和是 need 的倍数。将这个子集单独分出来，就能增加组数 k。因此最优划分可以按每组 x − 1 刀来计算。</p>
+
+<h3>Step 3</h3>
+<p>因为 N 很小，考虑状压 DP。</p>
+<p>定义辅助数组 <code>sum[mask]</code>，表示选择状态为 mask 的蛋糕时，其总大小。</p>
+<p>定义 <code>dp[mask]</code>，表示选择状态为 mask 的蛋糕时，最多能划分出的组数。</p>
+<p>初始时将 dp 全部设为 −1，<code>dp[0] = 0</code>。</p>
+<p>从已知状态向未知状态拓展。遍历到 <code>dp[mask]</code> 时，尝试加入一个尚未选择的蛋糕 i。如果加入后 <code>sum[mask | (1 &lt;&lt; i)]</code> 是 need 的倍数，就说明多形成了一个完整组，转移为：</p>
+<pre><code>dp[mask | (1 &lt;&lt; i)] = max(
+    dp[mask | (1 &lt;&lt; i)],
+    dp[mask] + 1
+);</code></pre>
+<p>否则组数不变：</p>
+<pre><code>dp[mask | (1 &lt;&lt; i)] = max(
+    dp[mask | (1 &lt;&lt; i)],
+    dp[mask]
+);</code></pre>
+<p>最终答案为 <code>M - dp[(1 &lt;&lt; N) - 1]</code>，时间复杂度为 <code>O(N × 2<sup>N</sup>)</code>。</p>
+
+<h2>代码</h2>
+<pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+#define endl '\\n'
+#define int long long
+#define lowbit(x) (x&amp;-x)
+
+int a[21];
+int sum[1&lt;&lt;20];
+int dp[1&lt;&lt;20];
+
+signed main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n, m;
+    cin &gt;&gt; n &gt;&gt; m;
+
+    int tot = 0;
+    for (int i = 0; i &lt; n; ++i) {
+        cin &gt;&gt; a[i];
+        tot += a[i];
+    }
+
+    int t = tot / m;
+
+    memset(sum, 0, sizeof sum);
+    for (int mask = 1; mask &lt; (1 &lt;&lt; 20); mask++) {
+        int lsb = lowbit(mask);
+        int i = __builtin_ctzll(lsb);
+        int pre = mask ^ lsb;
+        sum[mask] = sum[pre] + a[i];
+    }
+
+    memset(dp, -1, sizeof dp);
+    dp[0] = 0;
+
+    for (int mask = 0; mask &lt; (1 &lt;&lt; 20); ++mask) {
+        if (dp[mask] == -1) continue;
+
+        for (int i = 0; i &lt; n; ++i) {
+            if (mask &amp; (1 &lt;&lt; i)) continue;
+
+            int nxt = mask | (1 &lt;&lt; i);
+            dp[nxt] = max(
+                dp[nxt],
+                dp[mask] + (sum[nxt] % t == 0)
+            );
+        }
+    }
+
+    int ans = m - dp[(1 &lt;&lt; n) - 1];
+    cout &lt;&lt; ans;
+
+    return 0;
+}</code></pre>
 `
 },
 

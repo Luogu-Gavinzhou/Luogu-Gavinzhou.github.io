@@ -209,8 +209,8 @@ a:hover{text-decoration:underline}
 <script>
 window.MathJax = {
   tex: {
-    inlineMath: [['\\\\(', '\\\\)']],
-    displayMath: [['\\\\[', '\\\\]']]
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
   },
   options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
 };
@@ -594,25 +594,22 @@ const escapeHtml=s=>s.replace(/[&<>"']/g,c=>({
 function render(){
 
     const route=decodeURIComponent(location.hash.slice(1)||'/');
-
     const q=document.getElementById('search').value.trim().toLowerCase();
 
     if(route.startsWith('/post/')){
-
         const p=posts.find(x=>x.id===route.split('/')[2]);
-
-        content.innerHTML=p?
-        `<article class="article">
+        content.innerHTML=p?\`
+        <article class="article">
             <a class="back" href="#/">← 返回文章列表</a>
-            <h1>${p.title}</h1>
+            <h1>\${p.title}</h1>
             <div class="meta">
-                <span>${p.date}</span>
-                <span>${p.label}</span>
-                <span>${p.tags.join(' · ')}</span>
+                <span>\${p.date}</span>
+                <span>\${p.label}</span>
+                <span>\${p.tags.join(' · ')}</span>
             </div>
-            ${p.body}
-        </article>
-        `);
+            \${p.body}
+        </article>\`:'<p>文章不存在。<a href="#/">返回首页</a></p>';
+
         if (window.MathJax && window.MathJax.typesetPromise) {
             window.MathJax.typesetPromise([content]).catch(err => console.error('MathJax typeset error:', err));
         }
@@ -620,7 +617,7 @@ function render(){
     }
 
     if(route==='/about'){
-        content.innerHTML=`
+        content.innerHTML=\`
         <h2 class="section-title">关于我</h2>
         <p>你好！我是 Gavinzhou，一名热爱编程的 OIer。</p>
         <p>目前主要学习 C++、数据结构与算法，曾获得 CSP-S 一等奖。</p>
@@ -628,63 +625,39 @@ function render(){
         <p>QQ：3095655182</p>
         <p>这个博客用来记录 C++ 基础、算法、项目练习与学习过程中的思考。欢迎交流！</p>
         <p class="muted">提示：你可以直接修改 index.html 中的「关于我」内容。</p>
-        `;
+        \`;
         return;
     }
 
-    const category=route.startsWith('/category/')?`:
-        '<p>文章不存在。<a href="#/">返回首页</a></p>';
-
-        return;
-    }
-
-    if(route==='/about'){
-
-        content.innerHTML=`
-        <h2 class="section-title">关于我</h2>
-        <p>你好！我是 Gavinzhou，一名热爱编程的 OIer。</p>
-        <p>目前主要学习 C++、数据结构与算法，曾获得 CSP-S 一等奖。</p>
-        <p>洛谷 UID：<a href="https://www.luogu.com.cn/user/1320771" target="_blank" rel="noopener noreferrer">1320771</a></p>
-        <p>QQ：3095655182</p>
-        <p>这个博客用来记录 C++ 基础、算法、项目练习与学习过程中的思考。欢迎交流！</p>
-        <p class="muted">提示：你可以直接修改 index.html 中的「关于我」内容。</p>
-        `;
-
-        return;
-    }
-
-    const category=route.startsWith('/category/')?
-        route.split('/')[2]:null;
-
+    const category=route.startsWith('/category/')?route.split('/')[2]:null;
     const list=posts.filter(p=>
         (!category||p.category===category)&&
-        (!q||(p.title+p.excerpt+p.tags.join(' ')+
-        p.body.replace(/<[^>]*>/g,' ')).toLowerCase().includes(q))
+        (!q||(p.title+p.excerpt+p.tags.join(' ')+p.body.replace(/<[^>]*>/g,' ')).toLowerCase().includes(q))
     );
 
-    content.innerHTML=`
+    content.innerHTML=\`
     <h2 class="section-title">
-        ${category?({
+        \${category?({
             cpp:'C++ 基础',
             algorithm:'数据结构与算法',
             practice:'编程实践'
         }[category]||'文章分类'):'最新随笔'}
-        ${q?' · 搜索：'+escapeHtml(q):''}
+        \${q?' · 搜索：'+escapeHtml(q):''}
     </h2>
-    `+
+    \`+
     (list.length?
-        list.map(p=>`
+        list.map(p=>\`
         <article class="post">
-            <h2><a href="#/post/${p.id}">${p.title}</a></h2>
-            <p>${p.excerpt}</p>
+            <h2><a href="#/post/\${p.id}">\${p.title}</a></h2>
+            <p>\${p.excerpt}</p>
             <div class="meta">
-                <span>📅 ${p.date}</span>
-                <span>${p.label}</span>
-                <span>${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</span>
-                <a href="#/post/${p.id}">阅读全文 →</a>
+                <span>📅 \${p.date}</span>
+                <span>\${p.label}</span>
+                <span>\${p.tags.map(t=>\`<span class="tag">\${t}</span>\`).join('')}</span>
+                <a href="#/post/\${p.id}">阅读全文 →</a>
             </div>
         </article>
-        `).join(''):
+        \`).join(''):
         '<div class="empty">暂无相关文章</div>'
     );
 }

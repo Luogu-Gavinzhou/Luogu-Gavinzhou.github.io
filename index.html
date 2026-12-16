@@ -461,6 +461,23 @@ signed main() {
 },
 
 {
+  "id": "at-abc487-e",
+  "title": "题解：AT_abc487_e [ABC487E] D//v//sible",
+  "date": "2026-12-07 22:16",
+  "category": "algorithm",
+  "label": "数据结构与算法",
+  "tags": [
+    "AtCoder",
+    "ABC487",
+    "数论",
+    "二分答案",
+    "快速幂"
+  ],
+  "excerpt": "利用全 9 数的整除周期与最小公倍数，结合二分答案和快速幂求解。",
+  "body": "<p>考虑正难则反。</p>\n\n<p>先求出最小的 $fira$ 满足 $10^{fira}-1 \\equiv 0 \\pmod a$ 和最小的 $firb$ 满足 $10^{firb}-1 \\equiv 0 \\pmod b$。设 $firab$ 为最小的满足 $10^{firab}-1 \\equiv 0 \\pmod a$ 和 $10^{firab}-1 \\equiv 0 \\pmod b$ 的数。可以推出 $firab=\\operatorname{lcm}(fira,firb)$。</p>\n\n<p>分类讨论：</p>\n<ol>\n<li>$fira$ 不存在，此时答案显而易见为 $-1$。</li>\n<li>$firb$ 不存在，意味没有任何全 9 数被 B 整除，此时答案为 $10^{k\\times fira}-1$。</li>\n<li>$fira, firb$ 都存在。\n<ol>\n<li>如果 $fira=firb$，此时答案显而易见为 $-1$。</li>\n<li>否则合法的 m 是形如 $t\\cdot fira$，但是不能是 $s\\cdot firab$。也就是在所有 A 的候选里，扣掉同时也是 B 的倍数的那些。二分即可。</li>\n</ol>\n</li>\n</ol>\n\n<h2>代码</h2>\n<pre><code>//Write by Luogu_Gavinzhou AT_Gavin_Guo\n#include&lt;bits/stdc++.h&gt;\n#define int long long\n#define endl '\\n'\nusing namespace std;\nint mod=998244353;\nint a,b,k;\nint qpow(int x,int y){\n    if(y==0) return 1;\n    if(y==1) return x%mod;\n    int c=qpow(x,y/2);\n    if(y&amp;1) return c*c%mod*x%mod;\n    else return c*c%mod;\n}\nsigned main() {\n    ios::sync_with_stdio(0);\n    cin.tie(0);\n    cin&gt;&gt;a&gt;&gt;b&gt;&gt;k;\n    int fira=0;\n    int cur=9;\n    for(int i=1;i&lt;=a;i++){\n        if(cur%a==0) {\n            fira=i;\n            break;\n        }\n        cur=cur*10+9;\n        cur%=a;\n    }\n    if(fira==0){\n        cout&lt;&lt;-1;\n        return 0;\n    }\n    int firb=0;\n    cur=9;\n    for(int i=1;i&lt;=b;i++){\n        if(cur%b==0) {\n            firb=i;\n            break;\n        }\n        cur=cur*10+9;\n        cur%=b;\n    }\n    if(firb==0){\n        cout&lt;&lt;(qpow(10,fira*k)-1+mod)%mod;\n        return 0;\n    }\n    int firab=lcm(fira,firb);\n    int l=1,r=fira*k*8;\n    if(firab==fira){\n        cout&lt;&lt;-1;\n        return 0;\n    }\n    while(l&lt;=r){\n        int mid=(l+r)/2;\n        if(mid/fira-mid/firab&gt;=k) r=mid-1;\n        else l=mid+1;\n    }\n    cout&lt;&lt;(qpow(10,l)-1+mod)%mod;\n    return 0;\n}</code></pre>"
+},
+
+{
 id:'at-abc463-d',
 title:'题解：AT_abc463_d [ABC463D] Maximize the Gap',
 date:'2026-06-22',
